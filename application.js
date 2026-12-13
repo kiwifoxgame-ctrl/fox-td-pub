@@ -46,7 +46,11 @@ System.register([], function (_export, _context) {
                 //      preloadBundles: [{ bundle: 'main', version: 'xxx' }],
                 // }
                 profiling: {
-                  showFPS: this.showFPS
+                  showFPS: false
+                },
+                // FoxTD：不播 2 秒的引擎啟動畫面（totalTime <= 0 會直接略過），載完就進標題
+                splashScreen: {
+                  totalTime: 0
                 }
               }
             }).then(function () {
