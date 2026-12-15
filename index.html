@@ -32,6 +32,7 @@
     #foxBoot .logo { position: absolute; top: 24%; width: 100%; text-align: center; }
     #foxBoot .logo b { display: block; font-size: min(13vw, 7.3vh); letter-spacing: .12em; color: #ad2102; font-weight: 900;
       text-shadow: 0 0 2px #fff1b8, 2px 2px 0 #fff1b8, -2px -2px 0 #fff1b8, 2px -2px 0 #fff1b8, -2px 2px 0 #fff1b8, 0 6px 18px rgba(120, 30, 60, .35); }
+    #foxBoot.latin .logo em { letter-spacing: .04em; padding: 0 6%; }
     #foxBoot .logo em { display: block; margin-top: 1.2vh; font-style: normal; font-size: min(4.6vw, 2.6vh); letter-spacing: .2em; color: #873800; opacity: .9; }
     /* 鳥居 + 三團狐火繞著轉 */
     #foxBoot .gate { position: absolute; left: 50%; top: 47%; width: 34%; aspect-ratio: 1.15; transform: translateX(-50%); }
@@ -39,6 +40,8 @@
     #foxBoot .gate .k { left: -8%; right: -8%; top: 0; height: 9%; border-radius: 40% 40% 2px 2px / 100% 100% 2px 2px; background: #3b1d14; }
     #foxBoot .gate .n { left: -3%; right: -3%; top: 9%; height: 7%; }
     #foxBoot .gate .h { left: 4%; right: 4%; top: 30%; height: 6%; }
+    #foxBoot .gate::after { content: ""; position: absolute; left: -30%; right: -30%; bottom: -9%; height: 18%; border-radius: 50%;
+      background: radial-gradient(ellipse, rgba(255, 245, 220, .75), rgba(255, 230, 200, 0) 70%); }
     #foxBoot .gate .l, #foxBoot .gate .r { top: 9%; bottom: 0; width: 9%; }
     #foxBoot .gate .l { left: 14%; } #foxBoot .gate .r { right: 14%; }
     #foxBoot .orbit { position: absolute; left: 50%; top: 58%; width: 0; height: 0; animation: foxSpin 3.6s linear infinite; }
@@ -91,7 +94,7 @@
     <p class="tip" id="foxBootTip"></p>
   </div></div>
   <script>
-  // 開機畫面：引擎下載中進度條慢慢爬到 40%（下載量拿不到，用假進度），遊戲接手後改用真的資源進度填滿 40–100%
+  // 開機畫面：引擎下載中進度條慢慢爬到 40%（下載量拿不到，用假進度），遊戲接手後從當下位置用真的資源進度填滿到 100%
   (function () {
     var root = document.getElementById('foxBoot'); if (!root) return;
     var $ = function (id) { return document.getElementById(id); };
@@ -101,13 +104,14 @@
     var T = {
       'zh-TW': ['萬狐令下・共禦荒淵', '載入中… {0}%', ['小提示：五行相剋，相剋傷害 ×1.5、被剋 ×0.7', '小提示：相鄰狐狸五行相生會連成陣法，提高傷害', '小提示：點狐狸花靈氣「灌注」，直接突破下一境界', '小提示：金色光圈是精英異獸，小心應對', '小提示：玄岩狐打不到飛行異獸']],
       'zh-CN': ['万狐令下・共御荒渊', '载入中… {0}%', ['小提示：五行相克，相克伤害 ×1.5、被克 ×0.7', '小提示：相邻狐狸五行相生会连成阵法，提高伤害', '小提示：点狐狸花灵气「灌注」，直接突破下一境界', '小提示：金色光圈是精英异兽，小心应对', '小提示：玄岩狐打不到飞行异兽']],
-      'en': ['Rally the Foxes, Guard the Abyss', 'Loading… {0}%', ['Tip: Countering element deals ×1.5 damage; being countered deals ×0.7', 'Tip: Adjacent foxes of generating elements link into formations for bonus damage', 'Tip: Tap a fox and spend Qi to Infuse it straight to the next realm', 'Tip: A golden ring marks an elite beast', 'Tip: Obsidian foxes cannot hit flying beasts']],
-      'ja': ['万狐の令のもと、荒淵を共に守れ', '読み込み中… {0}%', ['ヒント：五行の相克で与ダメージ ×1.5、相克されると ×0.7', 'ヒント：隣り合う狐が五行相生だと陣法がつながりダメージアップ', 'ヒント：狐をタップして霊気で「灌注」すると次の境地へ突破', 'ヒント：金色の光輪はエリート異獣のしるし', 'ヒント：玄岩狐は飛行異獣を攻撃できない']]
+      'en': ['By the Fox Sigil・Hold Back the Barren Abyss', 'Loading... {0}%', ['Tip: Countering element deals ×1.5 damage; being countered deals ×0.7', 'Tip: Adjacent foxes of generating elements link into formations for bonus damage', 'Tip: Tap a fox and spend Qi to Infuse it straight to the next realm', 'Tip: A golden ring marks an elite beast', 'Tip: Darkrock foxes cannot hit flying beasts']],
+      'ja': ['万狐令のもと・共に荒淵を防げ', '読み込み中… {0}%', ['ヒント：五行の相克で与ダメージ ×1.5、相克されると ×0.7', 'ヒント：隣り合う狐が五行相生だと陣法がつながりダメージアップ', 'ヒント：狐をタップして霊気で「灌注」すると次の境地へ突破', 'ヒント：金色の光輪はエリート異獣のしるし', 'ヒント：玄岩狐は飛行異獣を攻撃できない']]
     }[lang] || null;
     if (T) $('foxBootSub').textContent = T[0];
+    if (lang === 'en') root.className = 'latin';
     var tips = T ? T[2] : [], ti = Math.floor(Math.random() * (tips.length || 1));
     var tipEl = $('foxBootTip');
-    function nextTip() { if (!tips.length) return; tipEl.style.opacity = 0; setTimeout(function () { tipEl.textContent = tips[ti++ % tips.length]; tipEl.style.opacity = .85; }, 400); }
+    function nextTip() { if (!tips.length || !root.isConnected) return; tipEl.style.opacity = 0; setTimeout(function () { tipEl.textContent = tips[ti++ % tips.length]; tipEl.style.opacity = .85; }, 400); }
     if (tips.length) { tipEl.textContent = tips[ti++ % tips.length]; }
     var tipTimer = setInterval(nextTip, 4500);
     // 櫻花瓣
@@ -119,9 +123,12 @@
       p.style.opacity = .55 + Math.random() * .45;
       root.firstChild.appendChild(p);
     }
-    var shown = 0, real = -1, t0 = Date.now();
+    var shown = 0, real = -1, base = 0, t0 = Date.now();
     function draw() {
-      var v = real < 0 ? 0.4 * (1 - Math.exp(-(Date.now() - t0) / 5000)) : 0.4 + 0.6 * real;
+      // 遊戲端直接 remove() 掉 #foxBoot 時（舊做法），計時器自己停
+      if (!root.isConnected) { clearInterval(timer); clearInterval(tipTimer); window.__foxBoot = null; return; }
+      // 遊戲接手時從目前顯示的位置接著往前（不跳、不倒退）
+      var v = real < 0 ? 0.4 * (1 - Math.exp(-(Date.now() - t0) / 5000)) : base + (1 - base) * real;
       shown = Math.max(shown, Math.min(v, 1));
       var pct = Math.floor(shown * 100);
       $('foxBootFill').style.width = pct + '%';
@@ -130,11 +137,11 @@
     var timer = setInterval(draw, 120); draw();
     window.__foxBoot = {
       /** 遊戲資源進度 0–1 */
-      set: function (v) { real = Math.max(real, Math.min(v, 0.99)); },
+      set: function (v) { if (real < 0) base = shown; real = Math.max(real, Math.min(v, 0.99)); },
       /** 載完：填滿後淡出並移除 */
       done: function () {
-        real = 1; draw(); clearInterval(timer); clearInterval(tipTimer);
-        setTimeout(function () { root.className = 'out'; setTimeout(function () { root.remove(); }, 480); }, 150);
+        if (real < 0) base = shown; real = 1; draw(); clearInterval(timer); clearInterval(tipTimer);
+        setTimeout(function () { root.className += ' out'; setTimeout(function () { root.remove(); }, 480); }, 150);
         window.__foxBoot = null;
       }
     };
