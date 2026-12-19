@@ -20,31 +20,21 @@
   <link rel="stylesheet" type="text/css" href="style.css"/>
   <style>
     html, body { background: #241a38; }
-    /* 引擎下載期間先顯示的載入畫面（純 HTML／CSS，不用等任何腳本）：月夜櫻花、鳥居與繞行的狐火，和標題圖同色調。
+    /* 引擎下載期間先顯示的載入畫面（純 HTML／CSS，不用等任何腳本）：底圖是標題畫面的美術圖（boot/ 裡的縮小版，依季節換），圖還沒到時先看到同色調的漸層。
        GameRoot 把標題要用的資源載完後呼叫 __foxBoot.done() 淡出移除；進度由 __foxBoot.set(0–1) 餵 */
     #foxBoot { position: fixed; inset: 0; z-index: 9; overflow: hidden; pointer-events: none; transition: opacity .45s;
       font-family: "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", "Hiragino Sans", sans-serif;
-      background: linear-gradient(#6f63b8 0%, #a98bd0 28%, #e8b4d6 55%, #ffd9bf 78%, #f6c3a8 100%); }
+      background: #cfa7d4 linear-gradient(#6f63b8 0%, #a98bd0 28%, #e8b4d6 55%, #ffd9bf 78%, #f6c3a8 100%) center / cover no-repeat; }
     #foxBoot.out { opacity: 0; }
     #foxBoot .col { position: absolute; left: 50%; top: 0; bottom: 0; width: min(100vw, 56.25vh); transform: translateX(-50%); }
-    #foxBoot .moon { position: absolute; right: 16%; top: 9%; width: 15%; aspect-ratio: 1; border-radius: 50%;
-      background: radial-gradient(circle at 42% 40%, #fffbe6, #ffe9a8 70%); box-shadow: 0 0 40px 14px rgba(255, 240, 190, .55); }
     #foxBoot .logo { position: absolute; top: 24%; width: 100%; text-align: center; }
     #foxBoot .logo b { display: block; font-size: min(13vw, 7.3vh); letter-spacing: .12em; color: #ad2102; font-weight: 900;
       text-shadow: 0 0 2px #fff1b8, 2px 2px 0 #fff1b8, -2px -2px 0 #fff1b8, 2px -2px 0 #fff1b8, -2px 2px 0 #fff1b8, 0 6px 18px rgba(120, 30, 60, .35); }
     #foxBoot.latin .logo em { letter-spacing: .04em; padding: 0 6%; }
-    #foxBoot .logo em { display: block; margin-top: 1.2vh; font-style: normal; font-size: min(4.6vw, 2.6vh); letter-spacing: .2em; color: #873800; opacity: .9; }
-    /* 鳥居 + 三團狐火繞著轉 */
-    #foxBoot .gate { position: absolute; left: 50%; top: 47%; width: 34%; aspect-ratio: 1.15; transform: translateX(-50%); }
-    #foxBoot .gate p { position: absolute; margin: 0; background: #c8341c; box-shadow: 0 3px 0 rgba(90, 20, 10, .3); }
-    #foxBoot .gate .k { left: -8%; right: -8%; top: 0; height: 9%; border-radius: 40% 40% 2px 2px / 100% 100% 2px 2px; background: #3b1d14; }
-    #foxBoot .gate .n { left: -3%; right: -3%; top: 9%; height: 7%; }
-    #foxBoot .gate .h { left: 4%; right: 4%; top: 30%; height: 6%; }
-    #foxBoot .gate::after { content: ""; position: absolute; left: -30%; right: -30%; bottom: -9%; height: 18%; border-radius: 50%;
-      background: radial-gradient(ellipse, rgba(255, 245, 220, .75), rgba(255, 230, 200, 0) 70%); }
-    #foxBoot .gate .l, #foxBoot .gate .r { top: 9%; bottom: 0; width: 9%; }
-    #foxBoot .gate .l { left: 14%; } #foxBoot .gate .r { right: 14%; }
-    #foxBoot .orbit { position: absolute; left: 50%; top: 58%; width: 0; height: 0; animation: foxSpin 3.6s linear infinite; }
+    #foxBoot .logo em { display: block; margin-top: 1.2vh; font-style: normal; font-size: min(4.6vw, 2.6vh); letter-spacing: .2em; color: #7a2e00; font-weight: 700;
+      text-shadow: 0 0 3px #fff7e0, 1px 1px 0 #fff7e0, -1px -1px 0 #fff7e0, 1px -1px 0 #fff7e0, -1px 1px 0 #fff7e0, 0 0 10px rgba(255, 247, 224, .9); }
+    /* 三團狐火繞著轉 */
+    #foxBoot .orbit { position: absolute; left: 50%; top: 52%; width: 0; height: 0; animation: foxSpin 3.6s linear infinite; }
     #foxBoot .orbit i { position: absolute; width: min(7vw, 4vh); aspect-ratio: 1; margin: calc(min(7vw, 4vh) / -2); border-radius: 50% 50% 50% 0;
       transform: rotate(-45deg); animation: foxFlick .5s ease-in-out infinite alternate; }
     #foxBoot .orbit i:nth-child(1) { left: 0; top: max(-16vw, -9vh); background: radial-gradient(circle at 60% 40%, #fff7d6, #ffa940 55%, rgba(250, 84, 28, 0) 75%); }
@@ -52,7 +42,9 @@
     #foxBoot .orbit i:nth-child(3) { left: max(-13.9vw, -7.8vh); top: min(8vw, 4.5vh); background: radial-gradient(circle at 60% 40%, #f9f0ff, #b37feb 55%, rgba(114, 46, 209, 0) 75%); animation-delay: .34s; }
     @keyframes foxSpin { to { transform: rotate(360deg); } }
     @keyframes foxFlick { from { opacity: .75; scale: .85; } to { opacity: 1; scale: 1.08; } }
-    /* 進度條 + 字 + 小提示 */
+    /* 進度條 + 字 + 小提示：墊一塊米色紙底，不管底圖是哪一季都看得清楚 */
+    #foxBoot .card { position: absolute; left: 7%; right: 7%; top: 73.2%; height: 21.5%; border-radius: min(4vw, 2.2vh);
+      background: rgba(255, 247, 230, .74); box-shadow: 0 0 0 2px rgba(255, 241, 184, .75), 0 8px 24px rgba(90, 40, 20, .2); }
     #foxBoot .bar { position: absolute; left: 17%; right: 17%; top: 77%; height: 1.1vh; min-height: 8px; border-radius: 99px;
       background: rgba(92, 51, 23, .28); box-shadow: inset 0 1px 3px rgba(60, 20, 10, .35), 0 0 0 2px rgba(255, 241, 184, .6); overflow: hidden; }
     #foxBoot .bar s { display: block; height: 100%; width: 0; border-radius: 99px; transition: width .25s;
@@ -64,6 +56,10 @@
     #foxBoot .petal { position: absolute; top: -4%; width: min(2.6vw, 1.5vh); aspect-ratio: .7; border-radius: 80% 0 80% 0; background: #ffd6e7;
       box-shadow: inset -2px -2px 3px rgba(235, 47, 150, .25); animation: foxFall linear infinite; }
     @keyframes foxFall { from { transform: translate(0, 0) rotate(0); } to { transform: translate(-18vw, 112vh) rotate(540deg); } }
+    /* 飄落物跟著季節換色：夏螢、秋楓、冬雪 */
+    #foxBoot.summer .petal { border-radius: 50%; aspect-ratio: 1; background: #f4ffb8; box-shadow: 0 0 8px 3px rgba(211, 242, 97, .8); }
+    #foxBoot.autumn .petal { background: #ff9c6e; box-shadow: inset -2px -2px 3px rgba(173, 33, 2, .3); }
+    #foxBoot.winter .petal { border-radius: 50%; aspect-ratio: 1; background: #fff; box-shadow: 0 0 4px rgba(255, 255, 255, .9); }
     @media (prefers-reduced-motion: reduce) { #foxBoot * { animation-duration: 0s !important; animation-iteration-count: 1 !important; } }
   </style>
 
@@ -85,10 +81,9 @@
 </head>
 <body>
   <div id="foxBoot"><div class="col">
-    <div class="moon"></div>
     <div class="logo"><b>仙狐御界</b><em id="foxBootSub">萬狐令下・共禦荒淵</em></div>
-    <div class="gate"><p class="k"></p><p class="n"></p><p class="h"></p><p class="l"></p><p class="r"></p></div>
     <div class="orbit"><i></i><i></i><i></i></div>
+    <div class="card"></div>
     <div class="bar"><s id="foxBootFill"></s></div>
     <div class="msg" id="foxBootMsg">載入中…</div>
     <p class="tip" id="foxBootTip"></p>
@@ -108,7 +103,12 @@
       'ja': ['万狐令のもと・共に荒淵を防げ', '読み込み中… {0}%', ['ヒント：五行の相克で与ダメージ ×1.5、相克されると ×0.7', 'ヒント：隣り合う狐が五行相生だと陣法がつながりダメージアップ', 'ヒント：狐をタップして霊気で「灌注」すると次の境地へ突破', 'ヒント：金色の光輪はエリート異獣のしるし', 'ヒント：玄岩狐は飛行異獣を攻撃できない']]
     }[lang] || null;
     if (T) $('foxBootSub').textContent = T[0];
-    if (lang === 'en') root.className = 'latin';
+    // 底圖：和標題畫面同一季（台灣時間的月份，算法同 core/Season.ts；debug 可用 localStorage foxtd.season 指定）
+    var mo = new Date(Date.now() + 8 * 3600000).getUTCMonth() + 1;
+    var season = mo >= 3 && mo <= 5 ? 'spring' : mo >= 6 && mo <= 8 ? 'summer' : mo >= 9 && mo <= 11 ? 'autumn' : 'winter';
+    try { var so = localStorage.getItem('foxtd.season'); if (/^(spring|summer|autumn|winter)$/.test(so || '')) season = so; } catch (e) {}
+    root.style.backgroundImage = 'url(boot/' + season + '.jpg), linear-gradient(#6f63b8 0%, #a98bd0 28%, #e8b4d6 55%, #ffd9bf 78%, #f6c3a8 100%)';
+    root.className = season + (lang === 'en' ? ' latin' : '');
     var tips = T ? T[2] : [], ti = Math.floor(Math.random() * (tips.length || 1));
     var tipEl = $('foxBootTip');
     function nextTip() { if (!tips.length || !root.isConnected) return; tipEl.style.opacity = 0; setTimeout(function () { tipEl.textContent = tips[ti++ % tips.length]; tipEl.style.opacity = .85; }, 400); }
