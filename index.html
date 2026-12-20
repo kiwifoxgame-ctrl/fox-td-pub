@@ -60,6 +60,16 @@
     #foxBoot.summer .petal { border-radius: 50%; aspect-ratio: 1; background: #f4ffb8; box-shadow: 0 0 8px 3px rgba(211, 242, 97, .8); }
     #foxBoot.autumn .petal { background: #ff9c6e; box-shadow: inset -2px -2px 3px rgba(173, 33, 2, .3); }
     #foxBoot.winter .petal { border-radius: 50%; aspect-ratio: 1; background: #fff; box-shadow: 0 0 4px rgba(255, 255, 255, .9); }
+    /* 啟動失敗（沒有 WebGL、載入太久）：卡片裡改顯示原因＋重新載入鈕（反饋 #17） */
+    #foxBoot.fail .bar, #foxBoot.fail .msg, #foxBoot.fail .tip { display: none; }
+    #foxBoot.slow .tip { display: none; }
+    #foxBoot .err { position: absolute; left: 11%; right: 11%; top: 75.2%; margin: 0; text-align: center; font-size: min(3.7vw, 2.05vh); line-height: 1.45;
+      color: #7a2e00; font-weight: 700; }
+    #foxBoot.slow .err { top: 82.4%; font-size: min(3.4vw, 1.9vh); }
+    #foxBootRetry { position: absolute; left: 50%; top: 88.4%; transform: translateX(-50%); pointer-events: auto; cursor: pointer;
+      padding: min(1.8vw, 1vh) min(6vw, 3.4vh); border-radius: 99px; border: 2px solid #fff1b8; font: inherit; font-weight: 700;
+      font-size: min(4vw, 2.25vh); letter-spacing: .1em; color: #fff; background: linear-gradient(#e05a2b, #ad2102); box-shadow: 0 4px 12px rgba(120, 30, 10, .35); }
+    #foxBoot.slow #foxBootRetry { top: 89.6%; font-size: min(3.6vw, 2vh); }
     @media (prefers-reduced-motion: reduce) { #foxBoot * { animation-duration: 0s !important; animation-iteration-count: 1 !important; } }
   </style>
 
@@ -103,6 +113,14 @@
       'ja': ['万狐令のもと・共に荒淵を防げ', '読み込み中… {0}%', ['ヒント：五行の相克で与ダメージ ×1.5、相克されると ×0.7', 'ヒント：隣り合う狐が五行相生だと陣法がつながりダメージアップ', 'ヒント：狐をタップして霊気で「灌注」すると次の境地へ突破', 'ヒント：金色の光輪はエリート異獣のしるし', 'ヒント：玄岩狐は飛行異獣を攻撃できない']]
     }[lang] || null;
     if (T) $('foxBootSub').textContent = T[0];
+    // 啟動失敗的說明：[沒有 WebGL, 載入太久, 按鈕]
+    var E = {
+      'zh-TW': ['這個瀏覽器無法啟動遊戲畫面（不支援 WebGL）。請改用最新版 Chrome、Edge 或 Safari，或開啟瀏覽器的硬體加速。', '載入比平常久，可能是網路不穩。', '重新載入'],
+      'zh-CN': ['这个浏览器无法启动游戏画面（不支持 WebGL）。请改用最新版 Chrome、Edge 或 Safari，或开启浏览器的硬件加速。', '载入比平常久，可能是网络不稳。', '重新载入'],
+      'en': ["This browser can't start the game (WebGL is not available). Please use the latest Chrome, Edge or Safari, or turn on hardware acceleration.", 'Loading is taking longer than usual. Your connection may be unstable.', 'Reload'],
+      'ja': ['このブラウザではゲーム画面を起動できません（WebGL 非対応）。最新の Chrome・Edge・Safari を使うか、ハードウェアアクセラレーションをオンにしてください。', '読み込みに時間がかかっています。通信が不安定かもしれません。', '再読み込み']
+    }[lang] || null;
+    if (!E) E = ['這個瀏覽器無法啟動遊戲畫面（不支援 WebGL）。請改用最新版 Chrome、Edge 或 Safari，或開啟瀏覽器的硬體加速。', '載入比平常久，可能是網路不穩。', '重新載入'];
     // 底圖：和標題畫面同一季（台灣時間的月份，算法同 core/Season.ts；debug 可用 localStorage foxtd.season 指定）
     var mo = new Date(Date.now() + 8 * 3600000).getUTCMonth() + 1;
     var season = mo >= 3 && mo <= 5 ? 'spring' : mo >= 6 && mo <= 8 ? 'summer' : mo >= 9 && mo <= 11 ? 'autumn' : 'winter';
@@ -135,6 +153,22 @@
       $('foxBootMsg').textContent = (T ? T[1] : '載入中… {0}%').replace('{0}', pct);
     }
     var timer = setInterval(draw, 120); draw();
+    // 啟動失敗時顯示原因＋重新載入鈕（只建一次）。kind：'nogl' = 沒有 WebGL（停在這裡）；'slow' = 遊戲 45 秒還沒接手（照樣繼續載）
+    function fail(kind) {
+      if (!root.isConnected || root.querySelector('.err')) return;
+      var col = root.firstChild, p = document.createElement('p'), b = document.createElement('button');
+      p.className = 'err'; p.textContent = kind === 'nogl' ? E[0] : E[1];
+      b.id = 'foxBootRetry'; b.type = 'button'; b.textContent = E[2];
+      b.onclick = function () { location.reload(); };
+      col.appendChild(p); col.appendChild(b);
+      root.className += kind === 'nogl' ? ' fail' : ' slow';
+      if (kind === 'nogl') { clearInterval(timer); clearInterval(tipTimer); }
+    }
+    var gl = null;
+    try { var cv = document.createElement('canvas'); gl = cv.getContext('webgl2') || cv.getContext('webgl') || cv.getContext('experimental-webgl'); } catch (e) {}
+    try { var lc = gl && gl.getExtension('WEBGL_lose_context'); if (lc) lc.loseContext(); } catch (e) {}   // 只是檢查，馬上釋放
+    if (!gl) fail('nogl');
+    else setTimeout(function () { if (real < 0) fail('slow'); }, 45000);
     window.__foxBoot = {
       /** 遊戲資源進度 0–1 */
       set: function (v) { if (real < 0) base = shown; real = Math.max(real, Math.min(v, 0.99)); },
