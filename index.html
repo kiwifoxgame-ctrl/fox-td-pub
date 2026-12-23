@@ -70,6 +70,23 @@
       padding: min(1.8vw, 1vh) min(6vw, 3.4vh); border-radius: 99px; border: 2px solid #fff1b8; font: inherit; font-weight: 700;
       font-size: min(4vw, 2.25vh); letter-spacing: .1em; color: #fff; background: linear-gradient(#e05a2b, #ad2102); box-shadow: 0 4px 12px rgba(120, 30, 10, .35); }
     #foxBoot.slow #foxBootRetry { top: 89.6%; font-size: min(3.6vw, 2vh); }
+    /* 聖誕期間（當地時間 12/20–12/26，網址 ?xmas=1／0 可強制）：飄雪夾紅金光點、紅金進度條、卡片上掛一串彩燈 */
+    #foxBoot.xmas .petal { border-radius: 50%; aspect-ratio: 1; background: #fff; box-shadow: 0 0 5px rgba(255, 255, 255, .95); }
+    #foxBoot.xmas .petal.r { background: #ff7875; box-shadow: 0 0 8px 2px rgba(255, 77, 79, .75); }
+    #foxBoot.xmas .petal.g { background: #ffe58f; box-shadow: 0 0 8px 2px rgba(250, 173, 20, .8); }
+    #foxBoot.xmas .card { box-shadow: 0 0 0 2px #ffd666, 0 0 0 5px rgba(207, 19, 34, .8), 0 8px 24px rgba(90, 20, 20, .28); }
+    #foxBoot.xmas .bar s { background: repeating-linear-gradient(-45deg, #cf1322 0 10px, #ff4d4f 10px 20px); box-shadow: 0 0 10px #ff7875; }
+    #foxBoot.xmas .logo em { color: #a8071a; }
+    #foxBoot .lights { position: absolute; left: 5%; right: 5%; top: 70.6%; height: 4%; display: none; }
+    #foxBoot.xmas .lights { display: block; }
+    #foxBoot .lights:before { content: ''; position: absolute; left: 0; right: 0; top: -40%; height: 100%; border-bottom: 2px solid #5c3317; border-radius: 0 0 50% 50%; opacity: .75; }
+    #foxBoot .lights i { position: absolute; width: min(2.6vw, 1.45vh); aspect-ratio: .72; border-radius: 45% 45% 50% 50%; transform: translate(-50%, 0);
+      animation: foxTwinkle 1.4s ease-in-out infinite alternate; }
+    #foxBoot .lights i:before { content: ''; position: absolute; left: 25%; right: 25%; top: -22%; height: 26%; background: #8c6a3c; border-radius: 2px; }
+    #foxBoot .lights i.r { background: radial-gradient(circle at 40% 35%, #fff1f0, #ff4d4f 55%, #a8071a); box-shadow: 0 0 9px 2px rgba(255, 77, 79, .8); }
+    #foxBoot .lights i.g { background: radial-gradient(circle at 40% 35%, #fffbe6, #ffc53d 55%, #ad6800); box-shadow: 0 0 9px 2px rgba(255, 197, 61, .85); animation-delay: .47s; }
+    #foxBoot .lights i.w { background: radial-gradient(circle at 40% 35%, #ffffff, #e6f4ff 55%, #91caff); box-shadow: 0 0 9px 2px rgba(230, 244, 255, .9); animation-delay: .93s; }
+    @keyframes foxTwinkle { from { opacity: .55; filter: brightness(.8); } to { opacity: 1; filter: brightness(1.15); } }
     @media (prefers-reduced-motion: reduce) { #foxBoot * { animation-duration: 0s !important; animation-iteration-count: 1 !important; } }
   </style>
 
@@ -94,6 +111,7 @@
     <div class="logo"><b>仙狐御界</b><em id="foxBootSub">萬狐令下・共禦荒淵</em></div>
     <div class="orbit"><i></i><i></i><i></i></div>
     <div class="card"></div>
+    <div class="lights" id="foxBootLights"></div>
     <div class="bar"><s id="foxBootFill"></s></div>
     <div class="msg" id="foxBootMsg">載入中…</div>
     <p class="tip" id="foxBootTip"></p>
@@ -127,14 +145,34 @@
     try { var so = localStorage.getItem('foxtd.season'); if (/^(spring|summer|autumn|winter)$/.test(so || '')) season = so; } catch (e) {}
     root.style.backgroundImage = 'url(boot/' + season + '.jpg), linear-gradient(#6f63b8 0%, #a98bd0 28%, #e8b4d6 55%, #ffd9bf 78%, #f6c3a8 100%)';
     root.className = season + (lang === 'en' ? ' latin' : '');
-    var tips = T ? T[2] : [], ti = Math.floor(Math.random() * (tips.length || 1));
+    // 聖誕期間：玩家當地時間 12/20–12/26（算法同 core/Xmas.ts 的 xmasOn）；網址 ?xmas=1／0 或 localStorage foxtd.xmas 強制（只影響這個載入畫面的樣子）
+    var now = new Date(), md = (now.getMonth() + 1) * 100 + now.getDate(), xmas = md >= 1220 && md <= 1226;
+    try { var xo = localStorage.getItem('foxtd.xmas'); var xq = new URLSearchParams(location.search).get('xmas'); if (xq) xo = xq; if (xo === '1') xmas = true; else if (xo === '0') xmas = false; } catch (e) {}
+    var X = {
+      'zh-TW': ['雪夜狐燈・聖誕快樂', ['小提示：聖誕期間點大廳的聖誕樹，每天領一份聖誕禮盒', '小提示：戰鬥中飄起的紅燈籠點一下得靈玉，每天 10 盞', '小提示：「雪夜護禮」打倒背禮盒的竊靈鼬，把禮物追回來']],
+      'zh-CN': ['雪夜狐灯・圣诞快乐', ['小提示：圣诞期间点大厅的圣诞树，每天领一份圣诞礼盒', '小提示：战斗中飘起的红灯笼点一下得灵玉，每天 10 盏', '小提示：「雪夜护礼」打倒背礼盒的窃灵鼬，把礼物追回来']],
+      'en': ['Snowy Night Fox Lanterns・Merry Christmas', ['Tip: During Christmas, tap the tree in the lobby for a daily Christmas Gift Box', 'Tip: Tap the red lanterns that float up in battle for Jade, 10 a day', 'Tip: In Gift Guard, defeat the gift-carrying Qi Thief Weasels to win the presents back']],
+      'ja': ['雪夜の狐灯・メリークリスマス', ['ヒント：クリスマス期間はロビーのツリーをタップして毎日クリスマスギフトを受け取ろう', 'ヒント：戦闘中に浮かぶ赤い提灯をタップすると霊玉、1日10個まで', 'ヒント：「贈り物番」でギフトを背負った窃霊鼬を倒し、贈り物を取り戻そう']]
+    }[lang] || null;
+    if (xmas) {
+      root.className += ' xmas';
+      if (X) { $('foxBootSub').textContent = X[0]; if (T) T[2] = X[1].concat(T[2].slice(0, 2)); }
+      var lights = $('foxBootLights'), lcol = ['r', 'g', 'w'];
+      for (var q = 0; q < 11; q++) {
+        var b = document.createElement('i'), u = q / 10;
+        b.className = lcol[q % 3]; b.style.left = (u * 100) + '%';
+        b.style.top = (4 * u * (1 - u) * 60 - 8) + '%';   // 沿著下垂的弧線
+        lights.appendChild(b);
+      }
+    }
+    var tips = T ? T[2] : [], ti = xmas ? 0 : Math.floor(Math.random() * (tips.length || 1));
     var tipEl = $('foxBootTip');
     function nextTip() { if (!tips.length || !root.isConnected) return; tipEl.style.opacity = 0; setTimeout(function () { tipEl.textContent = tips[ti++ % tips.length]; tipEl.style.opacity = .85; }, 400); }
     if (tips.length) { tipEl.textContent = tips[ti++ % tips.length]; }
     var tipTimer = setInterval(nextTip, 4500);
     // 櫻花瓣
     for (var k = 0; k < 14; k++) {
-      var p = document.createElement('i'); p.className = 'petal';
+      var p = document.createElement('i'); p.className = 'petal' + (xmas && k % 5 === 1 ? ' r' : xmas && k % 5 === 3 ? ' g' : '');
       p.style.left = (8 + Math.random() * 110) + '%';
       p.style.animationDuration = (6 + Math.random() * 6) + 's';
       p.style.animationDelay = (-Math.random() * 12) + 's';
