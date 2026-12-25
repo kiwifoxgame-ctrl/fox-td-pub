@@ -94,7 +94,7 @@
     網頁版激勵廣告（Google H5 Games Ads）。AdSense 審核通過後：
     1. 把下面 ca-pub-XXXXXXXXXXXXXXXX 換成你的發布商 ID，並移除註解
     2. 測試時保留 data-adbreak-test="on"，正式上線再拿掉
-    3. Ads.ts 的 AD_CONFIG.webMockFallback 改成 false
+    3. Ads.ts 的 TRIAL_WEB_MOCK_ADS 改成 false（AD_CONFIG.webMockFallback 跟著它）
   -->
   <!--
   <script async data-ad-client="ca-pub-XXXXXXXXXXXXXXXX" data-adbreak-test="on"
@@ -123,7 +123,9 @@
     var $ = function (id) { return document.getElementById(id); };
     var lang = 'zh-TW';
     try { lang = localStorage.getItem('foxtd.lang') || ''; } catch (e) {}
-    if (!lang) { var n = (navigator.language || '').toLowerCase(); lang = /^zh-(cn|sg|hans)/.test(n) ? 'zh-CN' : /^zh/.test(n) ? 'zh-TW' : /^ja/.test(n) ? 'ja' : /^en/.test(n) ? 'en' : 'zh-TW'; }
+    // 和遊戲的規則一致（core/I18n.ts detectLang）：已有存檔或自動化測試 → 繁中；否則看系統語言，其他語言一律英文
+    if (!lang) { var n = (navigator.language || '').toLowerCase(), old = false; try { old = !!localStorage.getItem('foxtd.save.v1'); } catch (e) {}
+      lang = old || navigator.webdriver || !n ? 'zh-TW' : /^zh/.test(n) ? (/cn|sg|my|hans/.test(n) ? 'zh-CN' : 'zh-TW') : /^ja/.test(n) ? 'ja' : 'en'; }
     var T = {
       'zh-TW': ['萬狐令下・共禦荒淵', '載入中… {0}%', ['小提示：五行相剋，相剋傷害 ×1.5、被剋 ×0.7', '小提示：相鄰狐狸五行相生會連成陣法，提高傷害', '小提示：點狐狸花靈氣「灌注」，直接突破下一境界', '小提示：金色光圈是精英異獸，小心應對', '小提示：玄岩狐打不到飛行異獸']],
       'zh-CN': ['万狐令下・共御荒渊', '载入中… {0}%', ['小提示：五行相克，相克伤害 ×1.5、被克 ×0.7', '小提示：相邻狐狸五行相生会连成阵法，提高伤害', '小提示：点狐狸花灵气「灌注」，直接突破下一境界', '小提示：金色光圈是精英异兽，小心应对', '小提示：玄岩狐打不到飞行异兽']],
